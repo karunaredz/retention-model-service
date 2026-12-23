@@ -7,11 +7,19 @@ python scripts/smoke_test.py https://<api-id>.execute-api.ap-southeast-2.amazona
 from __future__ import annotations
 
 import json
+import ssl
 import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+try:  # Use certifi's certificates where available: some Python installs ship without any.
+    import certifi
+
+    SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+except ImportError:
+    SSL_CONTEXT = ssl.create_default_context()
 
 EXAMPLE = json.loads((Path(__file__).parent / "example_student.json").read_text())
 
@@ -25,7 +33,7 @@ def call(url: str, body: dict | None = None) -> tuple[int, dict]:
         method="POST" if body is not None else "GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=60, context=SSL_CONTEXT) as r:
             return r.status, json.loads(r.read())
     except urllib.error.HTTPError as err:
         return err.code, json.loads(err.read() or b"{}")
@@ -39,11 +47,13 @@ def wait_for(url: str, seconds: int = 300) -> tuple[int, dict]:
             status, body = call(url)
             if status == 200:
                 return status, body
-        except (OSError, json.JSONDecodeError):
-            status, body = None, {}
+            reason = f"HTTP {status}"
+        except (OSError, json.JSONDecodeError) as err:
+            status, body, reason = None, {}, f"{type(err).__name__}: {err}"
         if time.monotonic() > deadline:
-            return status, body
-        time.sleep(3)
+            sys.exit(f"No healthy response from {url} after {seconds} s. Last error: {reason}")
+        print(f"waiting for the service ({reason})", flush=True)
+        time.sleep(5)
 
 
 def main(base: str) -> None:
