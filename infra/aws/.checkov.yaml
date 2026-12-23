@@ -1,0 +1,18 @@
+# Checks skipped on purpose, each with its reason. Everything else must pass.
+skip-check:
+  # A public demonstration API: no private network resources to reach.
+  - CKV_AWS_117  # Lambda inside a VPC
+  # Synchronous API calls return errors to the caller; there is nothing to retry.
+  - CKV_AWS_116  # Lambda dead-letter queue
+  # One function, one image built by CI from this repository.
+  - CKV_AWS_272  # Lambda code signing
+  # No secrets are stored; AWS-managed encryption is used throughout.
+  - CKV_AWS_136  # ECR encrypted with a customer KMS key
+  - CKV_AWS_158  # CloudWatch log group encrypted with a customer KMS key
+  # Short retention suits a demonstration and keeps storage cost near zero.
+  - CKV_AWS_338  # Log retention of at least one year
+  # Concurrency is capped by API throttling instead: new accounts cannot reserve
+  # concurrency, because AWS requires 10 unreserved and gives new accounts 10 in total.
+  - CKV_AWS_115  # Lambda function-level concurrency limit
+  # The API is public by design, and throttled.
+  - CKV_AWS_309  # API Gateway route authorisation

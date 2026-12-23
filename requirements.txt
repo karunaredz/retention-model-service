@@ -1,0 +1,7 @@
+# Runtime packages for both container images. scikit-learn is pinned to the version the
+# model was saved with (see model/metadata.json); app/model.py refuses to load otherwise.
+scikit-learn==1.10.0
+pandas>=2.2,<3
+fastapi>=0.115
+mangum>=0.19
+uvicorn>=0.30

@@ -1,0 +1,19 @@
+# The service as an AWS Lambda container image.
+#
+# AWS's base image includes the Lambda Runtime Interface Emulator, so the image can be
+# tested locally exactly as Lambda will run it:
+#
+#   docker build -f Dockerfile.lambda -t retention-model-lambda .
+#   docker run --rm -p 9000:8080 retention-model-lambda
+#   python scripts/invoke_lambda.py http://localhost:9000
+
+FROM public.ecr.aws/lambda/python:3.12
+
+COPY requirements.txt ${LAMBDA_TASK_ROOT}/
+RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt
+
+COPY app ${LAMBDA_TASK_ROOT}/app
+COPY model ${LAMBDA_TASK_ROOT}/model
+ENV MODEL_DIR=${LAMBDA_TASK_ROOT}/model
+
+CMD ["app.lambda_handler.handler"]

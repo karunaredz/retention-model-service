@@ -1,0 +1,10 @@
+# Render deployment: builds the Dockerfile from GitHub on every push to main.
+services:
+  - type: web
+    name: retention-model
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true

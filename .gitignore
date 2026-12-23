@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Terraform state and local settings: never committed.
+infra/aws/.terraform/
+infra/aws/*.tfstate*
+infra/aws/terraform.tfvars
+infra/aws/.terraform.lock.hcl.bak
+
+.DS_Store
+.vscode/
+.idea/
+.positron/
